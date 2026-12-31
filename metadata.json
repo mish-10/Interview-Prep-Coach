@@ -1,0 +1,6 @@
+{
+  "name": "INTERVIEWIQ – Your Personal AI Interview Coach",
+  "description": "AI-powered interview simulator with evidence-based competency scoring, technical correctness verification, specific weakness diagnostics, ideal answer rewrites, performance analytics, PDF reports, personalized learning plans, and an AI interview mentor.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

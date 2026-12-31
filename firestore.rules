@@ -1,0 +1,279 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'email', 'name', 'education', 'academicYear', 'targetRole',
+        'experienceLevel', 'preferredDomain', 'technologies', 'difficultyPreference',
+        'onboardingComplete', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'email', 'name', 'education', 'academicYear', 'targetRole',
+        'experienceLevel', 'preferredDomain', 'technologies', 'difficultyPreference',
+        'onboardingComplete', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.education is string && data.education.size() <= 160 &&
+      data.academicYear is string && data.academicYear.size() <= 60 &&
+      data.targetRole is string && data.targetRole.size() <= 120 &&
+      data.experienceLevel in ['Beginner', 'Intermediate', 'Advanced'] &&
+      data.preferredDomain is string && data.preferredDomain.size() <= 120 &&
+      isStringList(data.technologies, 25) &&
+      data.difficultyPreference in ['Easy', 'Medium', 'Hard', 'Adaptive'] &&
+      data.onboardingComplete is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInterviewSession(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'role', 'mode', 'difficulty', 'experienceLevel', 'topics',
+        'questionCount', 'durationMinutes', 'status', 'overallScore', 'answeredCount',
+        'competencyAverages', 'correctnessCounts', 'readinessLevel', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'role', 'mode', 'difficulty', 'experienceLevel', 'topics',
+        'questionCount', 'durationMinutes', 'status', 'overallScore', 'answeredCount',
+        'competencyAverages', 'correctnessCounts', 'readinessLevel', 'report',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId &&
+      data.role is string && data.role.size() >= 1 && data.role.size() <= 120 &&
+      data.mode in ['Technical', 'HR', 'Behavioural', 'Coding', 'Mixed'] &&
+      data.difficulty in ['Easy', 'Medium', 'Hard', 'Adaptive'] &&
+      data.experienceLevel in ['Beginner', 'Intermediate', 'Advanced'] &&
+      isStringList(data.topics, 15) &&
+      data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 12 &&
+      data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 120 &&
+      data.status in ['in_progress', 'completed'] &&
+      (data.overallScore is int || data.overallScore is float) &&
+      data.overallScore >= 0 && data.overallScore <= 100 &&
+      data.answeredCount is int && data.answeredCount >= 0 && data.answeredCount <= 12 &&
+      data.competencyAverages is map && data.competencyAverages.size() <= 10 &&
+      data.correctnessCounts is map && data.correctnessCounts.size() <= 8 &&
+      data.readinessLevel is string && data.readinessLevel.size() <= 80 &&
+      (!('report' in data) || (data.report is map && data.report.size() <= 20)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInterviewTurn(data, userId, interviewId) {
+      return data.keys().hasAll([
+        'ownerId', 'interviewId', 'index', 'question', 'topic', 'difficulty',
+        'questionType', 'isFollowUp', 'expectedFocus', 'answer', 'answeredVia',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'interviewId', 'index', 'question', 'topic', 'difficulty',
+        'questionType', 'isFollowUp', 'expectedFocus', 'answer', 'answeredVia',
+        'evaluation', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId &&
+      data.interviewId is string && data.interviewId == interviewId &&
+      data.index is int && data.index >= 1 && data.index <= 12 &&
+      data.question is string && data.question.size() >= 1 && data.question.size() <= 1800 &&
+      data.topic is string && data.topic.size() <= 120 &&
+      data.difficulty is string && data.difficulty.size() <= 40 &&
+      data.questionType is string && data.questionType.size() <= 60 &&
+      data.isFollowUp is bool &&
+      isStringList(data.expectedFocus, 8) &&
+      data.answer is string && data.answer.size() <= 10000 &&
+      data.answeredVia in ['text', 'voice', 'unanswered'] &&
+      (!('evaluation' in data) || (data.evaluation is map && data.evaluation.size() <= 20)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLearningItem(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'topic', 'category', 'priority', 'reason', 'explanation',
+        'exercises', 'practiceQuestions', 'status', 'sourceInterviewId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'topic', 'category', 'priority', 'reason', 'explanation',
+        'exercises', 'practiceQuestions', 'status', 'sourceInterviewId',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId &&
+      data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 140 &&
+      data.category is string && data.category.size() <= 80 &&
+      data.priority in ['High', 'Medium', 'Low'] &&
+      data.reason is string && data.reason.size() <= 600 &&
+      data.explanation is string && data.explanation.size() <= 1600 &&
+      data.exercises is list && data.exercises.size() <= 6 &&
+      isStringList(data.practiceQuestions, 6) &&
+      data.status in ['not_started', 'in_progress', 'completed'] &&
+      data.sourceInterviewId is string && data.sourceInterviewId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMentorMessage(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'role', 'content', 'contextLabel', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'role', 'content', 'contextLabel', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId &&
+      data.role in ['user', 'assistant'] &&
+      data.content is string && data.content.size() >= 1 && data.content.size() <= 10000 &&
+      data.contextLabel is string && data.contextLabel.size() <= 200 &&
+      data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'email', 'education', 'academicYear', 'targetRole',
+          'experienceLevel', 'preferredDomain', 'technologies',
+          'difficultyPreference', 'onboardingComplete', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      match /interviews/{interviewId} {
+        allow get: if isValidId(userId) && isValidId(interviewId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(interviewId) &&
+          isValidInterviewSession(incoming(), userId) &&
+          incoming().status == 'in_progress' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(interviewId) &&
+          isValidInterviewSession(incoming(), userId) &&
+          existing().status == 'in_progress' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (incoming().status == 'in_progress' && incoming().diff(existing()).affectedKeys().hasOnly([
+              'overallScore', 'answeredCount', 'competencyAverages', 'correctnessCounts', 'updatedAt'
+            ])) ||
+            (incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'overallScore', 'answeredCount', 'competencyAverages',
+              'correctnessCounts', 'readinessLevel', 'report', 'updatedAt'
+            ]))
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(interviewId);
+
+        match /turns/{turnId} {
+          allow get: if isValidId(userId) && isValidId(interviewId) && isValidId(turnId) && isOwner(userId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isVerifiedOwner(userId) &&
+            isValidId(userId) &&
+            isValidId(interviewId) &&
+            isValidId(turnId) &&
+            isValidInterviewTurn(incoming(), userId, interviewId) &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            exists(/databases/$(database)/documents/users/$(userId)/interviews/$(interviewId));
+          allow update: if isVerifiedOwner(userId) &&
+            isValidId(userId) &&
+            isValidId(interviewId) &&
+            isValidId(turnId) &&
+            isValidInterviewTurn(incoming(), userId, interviewId) &&
+            incoming().ownerId == existing().ownerId &&
+            incoming().interviewId == existing().interviewId &&
+            incoming().index == existing().index &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'answer', 'answeredVia', 'evaluation', 'updatedAt'
+            ]) &&
+            get(/databases/$(database)/documents/users/$(userId)/interviews/$(interviewId)).data.status == 'in_progress';
+          allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(interviewId) && isValidId(turnId);
+        }
+      }
+
+      match /learningPlans/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(planId) &&
+          isValidLearningItem(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(planId) &&
+          isValidLearningItem(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(planId);
+      }
+
+      match /mentorMessages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          isValidMentorMessage(incoming(), userId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

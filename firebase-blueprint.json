@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Candidate profile collected during onboarding.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "academicYear": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "targetRole": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "preferredDomain": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "technologies": {
+          "type": "array",
+          "description": "Up to 25 known languages or technologies."
+        },
+        "difficultyPreference": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard", "Adaptive"]
+        },
+        "onboardingComplete": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "name",
+        "education",
+        "academicYear",
+        "targetRole",
+        "experienceLevel",
+        "preferredDomain",
+        "technologies",
+        "difficultyPreference",
+        "onboardingComplete",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "Configured AI interview session and aggregate metrics.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Technical", "HR", "Behavioural", "Coding", "Mixed"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard", "Adaptive"]
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "topics": {
+          "type": "array",
+          "description": "Up to 15 focus topics."
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "answeredCount": {
+          "type": "integer"
+        },
+        "competencyAverages": {
+          "type": "object"
+        },
+        "correctnessCounts": {
+          "type": "object"
+        },
+        "readinessLevel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "report": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "role",
+        "mode",
+        "difficulty",
+        "experienceLevel",
+        "topics",
+        "questionCount",
+        "durationMinutes",
+        "status",
+        "overallScore",
+        "answeredCount",
+        "competencyAverages",
+        "correctnessCounts",
+        "readinessLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterviewTurn": {
+      "title": "InterviewTurn",
+      "description": "Single question, candidate answer, and structured AI evaluation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "interviewId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1800
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "difficulty": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "questionType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "isFollowUp": {
+          "type": "boolean"
+        },
+        "expectedFocus": {
+          "type": "array"
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "answeredVia": {
+          "type": "string",
+          "enum": ["text", "voice", "unanswered"]
+        },
+        "evaluation": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "interviewId",
+        "index",
+        "question",
+        "topic",
+        "difficulty",
+        "questionType",
+        "isFollowUp",
+        "expectedFocus",
+        "answer",
+        "answeredVia",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningItem": {
+      "title": "LearningItem",
+      "description": "Personalized learning recommendation tied to weak competencies.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 1600
+        },
+        "exercises": {
+          "type": "array"
+        },
+        "practiceQuestions": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "completed"]
+        },
+        "sourceInterviewId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "topic",
+        "category",
+        "priority",
+        "reason",
+        "explanation",
+        "exercises",
+        "practiceQuestions",
+        "status",
+        "sourceInterviewId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MentorMessage": {
+      "title": "MentorMessage",
+      "description": "Single message in the AI Interview Mentor conversation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "contextLabel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "role",
+        "content",
+        "contextLabel",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Candidate profile documents, strictly readable and writable by the owner."
+    },
+    "/users/{userId}/interviews/{interviewId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "Candidate interview sessions and aggregate metrics."
+    },
+    "/users/{userId}/interviews/{interviewId}/turns/{turnId}": {
+      "schema": { "$ref": "#/entities/InterviewTurn" },
+      "description": "Ordered interview questions, candidate answers, and structured AI evaluations."
+    },
+    "/users/{userId}/learningPlans/{planId}": {
+      "schema": { "$ref": "#/entities/LearningItem" },
+      "description": "Personalized learning recommendations derived from evaluations."
+    },
+    "/users/{userId}/mentorMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/MentorMessage" },
+      "description": "Persistent AI Interview Mentor conversation log."
+    }
+  }
+}
